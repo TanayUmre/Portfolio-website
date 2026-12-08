@@ -1,90 +1,136 @@
-import React from 'react';
-import { User, Rocket, Award, BookOpen, Compass, Terminal, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Award, Terminal, Compass, Clock, ArrowUpRight } from 'lucide-react';
 import { personalInfo } from '../data/portfolioData';
 
 export default function About() {
+  const [selectedFocusIdx, setSelectedFocusIdx] = useState(0);
+
+  const handleCardPointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <section className="section about-section" id="about">
       <div className="container">
-        <div className="section-header">
-          <div className="section-tag">
-            <User size={14} />
-            <span>Behind The Code</span>
-          </div>
-          <h2 className="section-title">A Bit About Me</h2>
+        <div className="section-header-left">
+          <h2 className="section-title">About & Engineering Focus</h2>
           <p className="section-subtitle">
-            How I write code, what keeps me curious, and the principles I care about.
+            Combining algorithmic problem-solving discipline with practical, production-focused web architecture.
           </p>
         </div>
 
-        <div className="about-grid">
-          <div className="about-text-content">
-            <h3 className="about-heading">
+        <div className="about-bento-layout">
+          {/* Left Narrative + Interactive Now Matrix */}
+          <div className="about-narrative-panel">
+            <blockquote className="about-quote">
               "If it's worth writing, it's worth making fast, reliable, and clean."
-            </h3>
-            
+            </blockquote>
+
             <p className="about-paragraph">
-              I didn't start programming by clicking boilerplate templates. My foundation is built on <strong>C++ and competitive programming</strong>. Grinding over 500+ problems on LeetCode (earning the <strong>Knight badge with a peak rating of 1870</strong>) drilled an obsession with time complexity, memory limits, and edge cases deep into my reflexes.
+              I didn't start programming by clicking boilerplate templates. My foundation was forged in <strong>C++ and competitive programming</strong>. Solving over <strong>1,100+ problems on LeetCode</strong> (earning the <strong>Knight badge with an 1870 peak rating</strong>) wired an instinct for time complexity, memory ceilings, and tricky edge cases.
             </p>
 
             <p className="about-paragraph">
-              When I transitioned into full-stack development, that same rigor followed me. I naturally gravitated toward <strong>FastAPI and PostgreSQL</strong> because of strict type validation (Pydantic), asynchronous performance, and clean database versioning via <strong>Alembic</strong>. I like building backends that don't silently fail and frontends in <strong>React</strong> that feel instant.
+              When I moved into full-stack web development, that same discipline carried over. I gravitated toward <strong>FastAPI and PostgreSQL</strong> for strict Pydantic validation, async performance, and clean Alembic database versioning—paired with responsive <strong>React</strong> frontends that stay snappy.
             </p>
 
             <p className="about-paragraph">
-              Outside of building APIs and solving contest rounds, I love tinkering with desktop tools in <strong>Electron</strong> and applied AI through <strong>Hugging Face</strong>.
+              Lately I've been shipping AI-integrated products like <strong>JobCurrent</strong> (using Groq LLaMA 3.3 extraction with deterministic eligibility fallbacks) alongside native desktop utilities in <strong>Electron</strong>.
             </p>
 
-            {/* What I'm Doing Now (Live Ticker) */}
-            <div className="now-card">
-              <div className="now-header">
-                <Clock size={16} className="now-icon" />
-                <span className="now-title">What I'm focused on right now</span>
+            {/* Interactive Now Focus Switcher */}
+            <div className="now-panel">
+              <div className="now-panel-header">
+                <Clock size={15} className="now-icon" aria-hidden="true" />
+                <span className="now-title">Current Focus</span>
+                <span className="now-hint">Click any item to inspect</span>
               </div>
-              <div className="now-items">
+
+              <div className="now-tabs" role="tablist" aria-label="Current developer focus">
                 {personalInfo.now.map((item, idx) => (
-                  <div key={idx} className="now-item">
-                    <span className="now-item-tag">{item.label}</span>
-                    <span className="now-item-text">{item.text}</span>
-                  </div>
+                  <button
+                    key={item.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedFocusIdx === idx}
+                    onClick={() => setSelectedFocusIdx(idx)}
+                    className={`now-tab-btn ${selectedFocusIdx === idx ? 'is-active' : ''}`}
+                  >
+                    {item.label}
+                  </button>
                 ))}
+              </div>
+
+              <div className="now-detail-box" role="tabpanel">
+                <span className="now-detail-prefix" aria-hidden="true">&gt;</span>
+                <p className="now-detail-text">{personalInfo.now[selectedFocusIdx]?.text}</p>
               </div>
             </div>
           </div>
 
-          <div className="about-cards-col">
-            <div className="about-stat-box">
-              <div className="about-stat-icon">
-                <Award size={24} color="#FFA116" />
+          {/* Right Bento Highlights with Pointer Spotlight */}
+          <div className="about-bento-cards">
+            <a
+              href={personalInfo.socials.leetcode}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bento-tile bento-tile-wide spotlight-card"
+              onMouseMove={handleCardPointerMove}
+            >
+              <div className="bento-tile-top">
+                <span className="bento-icon-wrap bento-amber">
+                  <Award size={20} aria-hidden="true" />
+                </span>
+                <span className="bento-ext">
+                  Verified Profile <ArrowUpRight size={14} aria-hidden="true" />
+                </span>
               </div>
-              <div className="about-stat-num">1870 Rating</div>
-              <div className="about-stat-title">LeetCode Knight</div>
-              <p className="about-stat-desc">
-                Top ~5% worldwide. Active contest solver practicing trees, dynamic programming, and graph traversals.
+              <div className="bento-stat-num tabular-nums">1870 Peak Rating</div>
+              <div className="bento-stat-title">LeetCode Knight · Top ~5% Globally</div>
+              <p className="bento-stat-desc">
+                1,100+ problems solved across Dynamic Programming, Graph Algorithms, Trees, and Binary Search under contest time constraints.
+              </p>
+            </a>
+
+            <div
+              className="bento-tile spotlight-card"
+              onMouseMove={handleCardPointerMove}
+            >
+              <div className="bento-tile-top">
+                <span className="bento-icon-wrap bento-emerald">
+                  <Terminal size={20} aria-hidden="true" />
+                </span>
+              </div>
+              <div className="bento-stat-num">FastAPI & React</div>
+              <div className="bento-stat-title">End-to-End Systems</div>
+              <p className="bento-stat-desc">
+                Decoupled APIs, Alembic migrations, serverless Neon/Supabase PostgreSQL, and automated GitHub Actions cron workflows.
               </p>
             </div>
 
-            <div className="about-stat-box">
-              <div className="about-stat-icon">
-                <Terminal size={24} color="#38bdf8" />
+            <a
+              href="https://github.com/TanayUmre/CP31_SHEET_IN_CPP"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bento-tile spotlight-card"
+              onMouseMove={handleCardPointerMove}
+            >
+              <div className="bento-tile-top">
+                <span className="bento-icon-wrap bento-sky">
+                  <Compass size={20} aria-hidden="true" />
+                </span>
+                <span className="bento-ext">
+                  C++ Repo <ArrowUpRight size={14} aria-hidden="true" />
+                </span>
               </div>
-              <div className="about-stat-num">FastAPI & React</div>
-              <div className="about-stat-title">Production Web Architecture</div>
-              <p className="about-stat-desc">
-                Decoupled services, Alembic migrations, serverless Neon DB, and automated cron jobs via GitHub Actions.
+              <div className="bento-stat-num">CP-31 Ladder</div>
+              <div className="bento-stat-title">Codeforces & Contest Grit</div>
+              <p className="bento-stat-desc">
+                Systematic problem-solving across 800–1600+ rating ladders in modern C++ STL.
               </p>
-            </div>
-
-            <div className="about-stat-box">
-              <div className="about-stat-icon">
-                <Compass size={24} color="#a855f7" />
-              </div>
-              <div className="about-stat-num">CP-31 Ladder</div>
-              <div className="about-stat-title">Systematic Codeforces Practice</div>
-              <p className="about-stat-desc">
-                Conquering curated rating ladders in C++ to sharpen mathematical reasoning and speed under time constraints.
-              </p>
-            </div>
+            </a>
           </div>
         </div>
       </div>

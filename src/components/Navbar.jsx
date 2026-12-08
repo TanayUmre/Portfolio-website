@@ -1,169 +1,233 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X, FileText, Sparkles } from 'lucide-react';
+import { Sun, Moon, Menu, X, Command, ArrowUpRight } from 'lucide-react';
+import { DiceFaceIcon } from './Icons';
 import { personalInfo } from '../data/portfolioData';
 
-export default function Navbar({ isDark, toggleTheme }) {
+export default function Navbar({
+  isDark,
+  toggleTheme,
+  onOpenPalette,
+  diceValue,
+  isRolling,
+  onRollDice
+}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [diceVal, setDiceVal] = useState('🎲');
-  const [isRolling, setIsRolling] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 18);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const sectionIds = ['hero', 'about', 'coding', 'projects', 'skills', 'contact'];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0.05 }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   const navLinks = [
-    { name: 'About', href: '#about' },
-    { name: 'Algorithms', href: '#coding' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Contact', href: '#contact' },
+    { id: 'about', name: 'About', href: '#about' },
+    { id: 'coding', name: 'Contests', href: '#coding' },
+    { id: 'projects', name: 'Projects', href: '#projects' },
+    { id: 'skills', name: 'Stack', href: '#skills' },
+    { id: 'contact', name: 'Contact', href: '#contact' },
   ];
 
   const handleNavClick = (e, href) => {
     e.preventDefault();
     setMobileMenuOpen(false);
+    if (href === '#') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const element = document.querySelector(href);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const rollDice = () => {
-    if (isRolling) return;
-    setIsRolling(true);
-    const faces = ['⚀ 1', '⚁ 2', '⚂ 3', '⚃ 4', '⚄ 5', '⚅ 6'];
-    let count = 0;
-    const interval = setInterval(() => {
-      setDiceVal(faces[Math.floor(Math.random() * faces.length)]);
-      count++;
-      if (count > 6) {
-        clearInterval(interval);
-        setIsRolling(false);
-      }
-    }, 80);
-  };
+  const hasResumeUrl = personalInfo.resumeUrl && personalInfo.resumeUrl !== '#';
 
   return (
-    <header className={`navbar ${isScrolled ? 'navbar-scrolled' : ''}`}>
-      <div className="container nav-content">
-        <a href="#" className="nav-logo" onClick={(e) => handleNavClick(e, '#')}>
-          <span className="logo-bracket">&lt;</span>
-          <span className="logo-text">TU</span>
-          <span className="logo-dot">.</span>
-          <span className="logo-bracket">/&gt;</span>
-        </a>
+    <>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
 
-        {/* Desktop Nav */}
-        <nav className="desktop-nav">
-          <ul className="nav-links">
-            {navLinks.map((link) => (
-              <li key={link.name}>
+      <header
+        className={`navbar ${isScrolled ? 'navbar-scrolled' : ''}`}
+        style={{ viewTransitionName: 'persistent-nav' }}
+      >
+        <div className="container nav-content">
+          <a href="#hero" className="nav-logo" onClick={(e) => handleNavClick(e, '#hero')}>
+            <span className="logo-mark" aria-hidden="true">TU</span>
+            <span className="logo-name">Tanay Umre</span>
+          </a>
+
+          {/* Desktop Navigation */}
+          <nav className="desktop-nav" aria-label="Primary navigation">
+            <ul className="nav-links">
+              {navLinks.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className={`nav-link ${activeSection === link.id ? 'is-active' : ''}`}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div className="nav-actions">
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                className="nav-kbd-btn"
+                title="Open command palette (Ctrl+K)"
+                aria-label="Open command palette"
+              >
+                <Command size={14} aria-hidden="true" />
+                <span>Quick Jump</span>
+                <kbd>Ctrl K</kbd>
+              </button>
+
+              <button
+                type="button"
+                onClick={onRollDice}
+                className={`nav-dice-btn ${isRolling ? 'rolling' : ''}`}
+                title="Roll D6 die (homage to Tenzies)"
+                aria-label={`Roll die, current face ${diceValue}`}
+              >
+                <DiceFaceIcon value={diceValue} size={16} />
+                <span className="dice-readout">{diceValue}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="theme-toggle-btn"
+                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              >
+                {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+              </button>
+
+              {hasResumeUrl ? (
                 <a
-                  href={link.href}
-                  className="nav-link"
-                  onClick={(e) => handleNavClick(e, link.href)}
+                  href={personalInfo.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-sm"
                 >
-                  {link.name}
+                  <span>Resume</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
-              </li>
-            ))}
-          </ul>
+              ) : (
+                <a
+                  href="#contact"
+                  onClick={(e) => handleNavClick(e, '#contact')}
+                  className="btn btn-primary btn-sm"
+                >
+                  <span>Get in Touch</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </nav>
 
-          <div className="nav-actions">
-            {/* Playful Interactive Dice Toy */}
+          {/* Mobile controls */}
+          <div className="mobile-controls">
             <button
-              onClick={rollDice}
-              className={`nav-dice-btn ${isRolling ? 'rolling' : ''}`}
-              title="Click to roll a die! (Homage to Tenzies)"
-              aria-label="Roll a random die"
+              type="button"
+              onClick={onOpenPalette}
+              className="theme-toggle-btn"
+              aria-label="Open command palette"
             >
-              <span>{diceVal}</span>
+              <Command size={17} aria-hidden="true" />
             </button>
 
             <button
+              type="button"
+              onClick={onRollDice}
+              className={`nav-dice-btn ${isRolling ? 'rolling' : ''}`}
+              aria-label={`Roll die, current face ${diceValue}`}
+            >
+              <DiceFaceIcon value={diceValue} size={16} />
+            </button>
+
+            <button
+              type="button"
               onClick={toggleTheme}
               className="theme-toggle-btn"
-              aria-label="Toggle theme"
-              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             >
-              {isDark ? <Sun size={18} /> : <Moon size={18} />}
+              {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
             </button>
 
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary btn-sm resume-btn"
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="mobile-menu-btn"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
             >
-              <FileText size={15} />
-              <span>Resume</span>
-            </a>
+              {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            </button>
           </div>
-        </nav>
-
-        {/* Mobile controls */}
-        <div className="mobile-controls">
-          <button
-            onClick={rollDice}
-            className="nav-dice-btn"
-            title="Roll die"
-            aria-label="Roll random die"
-          >
-            <span>{diceVal}</span>
-          </button>
-
-          <button
-            onClick={toggleTheme}
-            className="theme-toggle-btn"
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="mobile-menu-btn"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
         </div>
-      </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="mobile-drawer">
-          <ul className="mobile-nav-links">
-            {navLinks.map((link) => (
-              <li key={link.name}>
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="mobile-drawer">
+            <ul className="mobile-nav-links">
+              {navLinks.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className={`mobile-nav-link ${activeSection === link.id ? 'is-active' : ''}`}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+              <li>
                 <a
-                  href={link.href}
-                  className="mobile-nav-link"
-                  onClick={(e) => handleNavClick(e, link.href)}
+                  href={hasResumeUrl ? personalInfo.resumeUrl : '#contact'}
+                  target={hasResumeUrl ? '_blank' : undefined}
+                  rel={hasResumeUrl ? 'noopener noreferrer' : undefined}
+                  onClick={!hasResumeUrl ? (e) => handleNavClick(e, '#contact') : undefined}
+                  className="btn btn-primary mobile-resume-btn"
                 >
-                  {link.name}
+                  <span>{hasResumeUrl ? 'Open Resume' : 'Get in Touch'}</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
               </li>
-            ))}
-            <li>
-              <a
-                href={personalInfo.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary mobile-resume-btn"
-              >
-                <FileText size={16} />
-                <span>Download Resume</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      )}
-    </header>
+            </ul>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

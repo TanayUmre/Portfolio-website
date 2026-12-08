@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -7,6 +7,7 @@ import Projects from './components/Projects';
 import Skills from './components/Skills';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import CommandPalette from './components/CommandPalette';
 
 export default function App() {
   const [isDark, setIsDark] = useState(() => {
@@ -14,32 +15,93 @@ export default function App() {
     if (saved !== null) {
       return saved === 'dark';
     }
-    // Default to dark theme for developer portfolio aesthetic
     return true;
   });
+
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [diceValue, setDiceValue] = useState(5);
+  const [isRolling, setIsRolling] = useState(false);
 
   useEffect(() => {
     const theme = isDark ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
     localStorage.setItem('tu_theme', theme);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#0A0D12' : '#F6F7F9');
+    }
   }, [isDark]);
 
-  const toggleTheme = () => {
-    setIsDark(prev => !prev);
-  };
+  const toggleTheme = useCallback(() => {
+    setIsDark((prev) => !prev);
+  }, []);
+
+  const rollDice = useCallback(() => {
+    if (isRolling) return diceValue;
+    setIsRolling(true);
+    const finalVal = Math.floor(Math.random() * 6) + 1;
+    let ticks = 0;
+    const interval = setInterval(() => {
+      ticks += 1;
+      if (ticks >= 6) {
+        clearInterval(interval);
+        setDiceValue(finalVal);
+        setIsRolling(false);
+      } else {
+        setDiceValue(Math.floor(Math.random() * 6) + 1);
+      }
+    }, 65);
+    return finalVal;
+  }, [isRolling, diceValue]);
+
+  useEffect(() => {
+    const handleGlobalKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, []);
 
   return (
     <div className="portfolio-app">
-      <Navbar isDark={isDark} toggleTheme={toggleTheme} />
+      <Navbar
+        isDark={isDark}
+        toggleTheme={toggleTheme}
+        onOpenPalette={() => setIsPaletteOpen(true)}
+        diceValue={diceValue}
+        isRolling={isRolling}
+        onRollDice={rollDice}
+      />
+
       <main id="main-content">
-        <Hero />
+        <Hero
+          isDark={isDark}
+          toggleTheme={toggleTheme}
+          onRollDice={rollDice}
+          onOpenPalette={() => setIsPaletteOpen(true)}
+        />
         <About />
         <CodingStats />
         <Projects />
         <Skills />
         <Contact />
       </main>
+
       <Footer />
+
+      {isPaletteOpen && (
+        <CommandPalette
+          onClose={() => setIsPaletteOpen(false)}
+          isDark={isDark}
+          toggleTheme={toggleTheme}
+          onRollDice={rollDice}
+        />
+      )}
     </div>
   );
 }

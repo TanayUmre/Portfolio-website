@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Copy, Check, Send, ExternalLink, MessageSquare } from 'lucide-react';
+import { Mail, Copy, Check, Send, ExternalLink } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { personalInfo } from '../data/portfolioData';
 
@@ -14,18 +14,22 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText(personalInfo.email);
+    navigator.clipboard?.writeText(personalInfo.email);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const mailtoUrl = `mailto:${personalInfo.email}?subject=${encodeURIComponent(formData.subject || 'Portfolio Inquiry')}&body=${encodeURIComponent(`Hi Tanay,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`)}`;
+    const mailtoUrl = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
+      formData.subject || 'Portfolio Inquiry'
+    )}&body=${encodeURIComponent(
+      `Hi Tanay,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+    )}`;
     window.location.href = mailtoUrl;
     setSubmitted(true);
   };
@@ -33,14 +37,10 @@ export default function Contact() {
   return (
     <section className="section contact-section" id="contact">
       <div className="container">
-        <div className="section-header">
-          <div className="section-tag">
-            <MessageSquare size={14} />
-            <span>Get In Touch</span>
-          </div>
+        <div className="section-header-left">
           <h2 className="section-title">Let's Connect</h2>
           <p className="section-subtitle">
-            Whether you have an internship opportunity, a project idea, or just want to discuss algorithms and tech, my inbox is always open!
+            Open to engineering internships, full-time software roles, and collaborative technical builds.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export default function Contact() {
           <div className="contact-info-col">
             <div className="email-card">
               <div className="email-card-icon">
-                <Mail size={22} />
+                <Mail size={20} aria-hidden="true" />
               </div>
               <div className="email-card-body">
                 <span className="email-label">Direct Email</span>
@@ -58,18 +58,21 @@ export default function Contact() {
                 </a>
               </div>
               <button
+                type="button"
                 onClick={handleCopyEmail}
                 className="copy-btn"
-                title="Copy Email Address"
-                aria-label="Copy email address"
+                title="Copy email address"
+                aria-label={copied ? 'Copied email address' : 'Copy email address'}
               >
-                {copied ? <Check size={16} color="#22c55e" /> : <Copy size={16} />}
-                <span className="copy-tooltip">{copied ? 'Copied!' : 'Copy'}</span>
+                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                <span className="copy-label" aria-live="polite">
+                  {copied ? 'Copied' : 'Copy'}
+                </span>
               </button>
             </div>
 
             <div className="social-links-card">
-              <h4 className="social-card-title">Professional Profiles</h4>
+              <h3 className="social-card-title">Verified Profiles</h3>
               <div className="social-pill-grid">
                 <a
                   href={personalInfo.socials.linkedin}
@@ -79,7 +82,7 @@ export default function Contact() {
                 >
                   <LinkedinIcon size={16} />
                   <span>LinkedIn</span>
-                  <ExternalLink size={12} className="social-external" />
+                  <ExternalLink size={12} className="social-external" aria-hidden="true" />
                 </a>
 
                 <a
@@ -90,7 +93,7 @@ export default function Contact() {
                 >
                   <GithubIcon size={16} />
                   <span>GitHub</span>
-                  <ExternalLink size={12} className="social-external" />
+                  <ExternalLink size={12} className="social-external" aria-hidden="true" />
                 </a>
 
                 <a
@@ -99,9 +102,9 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className="social-pill"
                 >
-                  <span className="pill-dot" style={{ background: '#FFA116' }}></span>
+                  <span className="pill-dot" style={{ background: '#F59E0B' }} aria-hidden="true"></span>
                   <span>LeetCode</span>
-                  <ExternalLink size={12} className="social-external" />
+                  <ExternalLink size={12} className="social-external" aria-hidden="true" />
                 </a>
 
                 <a
@@ -110,9 +113,9 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className="social-pill"
                 >
-                  <span className="pill-dot" style={{ background: '#22c55e' }}></span>
+                  <span className="pill-dot" style={{ background: '#10B981' }} aria-hidden="true"></span>
                   <span>Codeforces</span>
-                  <ExternalLink size={12} className="social-external" />
+                  <ExternalLink size={12} className="social-external" aria-hidden="true" />
                 </a>
 
                 <a
@@ -121,9 +124,9 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className="social-pill"
                 >
-                  <span className="pill-dot" style={{ background: '#9b51e0' }}></span>
+                  <span className="pill-dot" style={{ background: '#A855F7' }} aria-hidden="true"></span>
                   <span>CodeChef</span>
-                  <ExternalLink size={12} className="social-external" />
+                  <ExternalLink size={12} className="social-external" aria-hidden="true" />
                 </a>
 
                 <a
@@ -132,16 +135,16 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className="social-pill"
                 >
-                  <span className="pill-dot" style={{ background: '#38bdf8' }}></span>
+                  <span className="pill-dot" style={{ background: '#38BDF8' }} aria-hidden="true"></span>
                   <span>Codolio</span>
-                  <ExternalLink size={12} className="social-external" />
+                  <ExternalLink size={12} className="social-external" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
             <div className="status-note">
-              <span className="status-dot"></span>
-              <span>Typically responds within 24 hours.</span>
+              <span className="status-dot" aria-hidden="true"></span>
+              <span>Typically replies within 24 hours.</span>
             </div>
           </div>
 
@@ -149,16 +152,17 @@ export default function Contact() {
           <div className="contact-form-col">
             <form onSubmit={handleSubmit} className="contact-form">
               <h3 className="form-title">Send a Message</h3>
-              
+
               <div className="form-group-row">
                 <div className="form-group">
-                  <label htmlFor="name" className="form-label">Your Name</label>
+                  <label htmlFor="contact-name" className="form-label">Your Name</label>
                   <input
                     type="text"
-                    id="name"
+                    id="contact-name"
                     name="name"
                     required
-                    placeholder="e.g. John Doe"
+                    autoComplete="name"
+                    placeholder="e.g. Ananya Sharma…"
                     value={formData.name}
                     onChange={handleChange}
                     className="form-input"
@@ -166,13 +170,15 @@ export default function Contact() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="email" className="form-label">Your Email</label>
+                  <label htmlFor="contact-email" className="form-label">Your Email</label>
                   <input
                     type="email"
-                    id="email"
+                    id="contact-email"
                     name="email"
                     required
-                    placeholder="john@example.com"
+                    autoComplete="email"
+                    spellCheck={false}
+                    placeholder="you@company.com…"
                     value={formData.email}
                     onChange={handleChange}
                     className="form-input"
@@ -181,13 +187,14 @@ export default function Contact() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="subject" className="form-label">Subject</label>
+                <label htmlFor="contact-subject" className="form-label">Subject</label>
                 <input
                   type="text"
-                  id="subject"
+                  id="contact-subject"
                   name="subject"
                   required
-                  placeholder="Internship / Collaboration / Project"
+                  autoComplete="off"
+                  placeholder="Internship / Backend Role / Collaboration…"
                   value={formData.subject}
                   onChange={handleChange}
                   className="form-input"
@@ -195,13 +202,13 @@ export default function Contact() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="message" className="form-label">Message</label>
+                <label htmlFor="contact-message" className="form-label">Message</label>
                 <textarea
-                  id="message"
+                  id="contact-message"
                   name="message"
                   required
                   rows={4}
-                  placeholder="Hi Tanay, I came across your portfolio and would love to connect regarding..."
+                  placeholder="Hi Tanay, I saw your work on JobCurrent and URLShortner…"
                   value={formData.message}
                   onChange={handleChange}
                   className="form-textarea"
@@ -209,14 +216,14 @@ export default function Contact() {
               </div>
 
               <button type="submit" className="btn btn-primary submit-btn">
-                <span>Send Message</span>
-                <Send size={16} />
+                <span>Compose Email</span>
+                <Send size={15} aria-hidden="true" />
               </button>
 
               {submitted && (
-                <div className="form-success-note">
-                  <Check size={16} color="#22c55e" />
-                  <span>Opening your email client... Thanks for reaching out!</span>
+                <div className="form-success-note" role="status" aria-live="polite">
+                  <Check size={16} aria-hidden="true" />
+                  <span>Opening your email client with the drafted message…</span>
                 </div>
               )}
             </form>

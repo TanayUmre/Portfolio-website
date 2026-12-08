@@ -1,145 +1,277 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal as TerminalIcon, CornerDownLeft } from 'lucide-react';
-import { personalInfo, codingStats, projects } from '../data/portfolioData';
+import { personalInfo } from '../data/portfolioData';
 
-export default function InteractiveTerminal() {
+const COMMANDS = [
+  'help',
+  'whoami',
+  'projects',
+  'cp',
+  'skills',
+  'theme',
+  'dice',
+  'contact',
+  'clear'
+];
+
+export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice }) {
   const [history, setHistory] = useState([
     {
       type: 'output',
-      text: "👋 Welcome to Tanay's shell. Type 'help' or click quick commands below."
+      text: "Tanay's shell ready. Type 'help', press Tab to autocomplete, or click a command below."
     }
   ]);
   const [inputVal, setInputVal] = useState('');
+  const [cmdHistory, setCmdHistory] = useState([]);
+  const [historyCursor, setHistoryCursor] = useState(-1);
   const terminalBodyRef = useRef(null);
 
-  const commandList = ['help', 'about', 'skills', 'projects', 'cp', 'dice', 'clear'];
+  const executeCommand = (rawCmd) => {
+    const trimmed = rawCmd.trim().toLowerCase();
+    if (!trimmed) return;
 
-  const executeCommand = (cmd) => {
-    const trimmed = cmd.trim().toLowerCase();
-    const newHistory = [...history, { type: 'input', text: `> ${cmd}` }];
+    if (trimmed === 'clear') {
+      setHistory([]);
+      setInputVal('');
+      setCmdHistory((prev) => [rawCmd.trim(), ...prev.slice(0, 19)]);
+      setHistoryCursor(-1);
+      return;
+    }
+
+    const nextEntries = [{ type: 'input', text: `$ ${rawCmd.trim()}` }];
 
     switch (trimmed) {
       case 'help':
-        newHistory.push({
+        nextEntries.push({
           type: 'output',
-          text: `Available commands:\n  • about     - Who is Tanay?\n  • skills    - Tech stack breakdown\n  • projects  - What I've built\n  • cp        - Competitive programming ratings\n  • dice      - Roll a D6 die (homage to Tenzies)\n  • contact   - Get my email & socials\n  • clear     - Clear terminal screen`
+          text: [
+            'Available commands:',
+            '  whoami    - Background & engineering focus',
+            '  projects  - Featured shipped applications',
+            '  cp        - Contest ratings (LeetCode, CodeChef, CF)',
+            '  skills    - Languages, backend, frontend & AI tools',
+            '  theme     - Toggle light / dark color scheme',
+            '  dice      - Roll a D6 die (synced with navbar)',
+            '  contact   - Email & verified profiles',
+            '  clear     - Clear terminal buffer',
+            '',
+            'Tips: Use Up/Down arrows for history, Tab for autocomplete.'
+          ].join('\n')
         });
         break;
 
+      case 'whoami':
       case 'about':
-        newHistory.push({
+        nextEntries.push({
           type: 'output',
-          text: `Tanay Umre: Full-Stack Developer & Problem Solver.\nI combine rigorous algorithmic thinking (LeetCode Knight 1870) with practical web engineering in FastAPI, React & PostgreSQL.\nBased in ${personalInfo.location}.`
+          text: [
+            `${personalInfo.name} (@${personalInfo.handle})`,
+            `Role:     ${personalInfo.role}`,
+            `Focus:    FastAPI · React 19 · PostgreSQL · C++ Algorithms`,
+            `Rank:     LeetCode Knight (1870 peak · Top ~5%)`,
+            `Location: ${personalInfo.location}`
+          ].join('\n')
         });
         break;
 
       case 'skills':
-        newHistory.push({
+        nextEntries.push({
           type: 'output',
-          text: `Languages:  C++, Python, JavaScript (ES6+), SQL, C\nBackend:    FastAPI, PostgreSQL (Neon / Supabase), SQLAlchemy, Alembic, JWT\nFrontend:   React, Vite, Electron, Modern CSS, Tailwind\nDevOps:     GitHub Actions, Render, Vercel, Git, Linux\nAI & LLMs:  Groq API (LLaMA 3.3), Hugging Face, Qwen`
+          text: [
+            'Languages:  C++, Python, JavaScript (ES6+), SQL, C',
+            'Backend:    FastAPI, PostgreSQL (Neon / Supabase), SQLAlchemy, Alembic, JWT',
+            'Frontend:   React 19, Vite, Electron, Modern CSS, Tailwind CSS',
+            'DevOps:     GitHub Actions, Render, Vercel, Git, Linux',
+            'AI Tools:   Groq API (LLaMA 3.3), Hugging Face, Qwen, Pandas/NumPy'
+          ].join('\n')
         });
         break;
 
       case 'projects':
-        newHistory.push({
+        nextEntries.push({
           type: 'output',
-          text: `Featured Projects:\n1. JobCurrent (AI Career Engine · FastAPI + React + Supabase + Groq)\n2. URL Shortener (FastAPI + React + Neon PostgreSQL + Alembic)\n3. Chef AI (React + Vite + Hugging Face Qwen 2.5 LLM)\n4. Pomodoro Desktop Timer (Electron + React + SVG Math)\n5. Tenzies Dice Game (React 19 + ARIA Accessibility)`
+          text: [
+            '1. JobCurrent       — AI Career Engine (FastAPI + React + Supabase + Groq)',
+            '2. URLShortner      — Link Analytics + Cron (FastAPI + Neon + Alembic)',
+            '3. Chef AI          — Regional Indian Recipes (React + Qwen 2.5 7B)',
+            '4. Pomodoro Timer   — Always-on-top Desktop App (Electron + SVG)',
+            '5. Tenzies Game     — Accessible React 19 Game (Vercel)'
+          ].join('\n'),
+          links: [
+            { label: 'Jump to Projects', href: '#projects' },
+            { label: 'JobCurrent Live', href: 'https://frontend-tawny-psi-86.vercel.app/', external: true }
+          ]
         });
         break;
 
       case 'cp':
-        newHistory.push({
+        nextEntries.push({
           type: 'output',
-          text: `Competitive Programming Stats:\n• LeetCode:   Knight (Peak: 1870, Top ~5%)\n• CodeChef:   3-Star Coder (Peak: 1654)\n• Codeforces: Pupil (Peak: 1293)\n• AtCoder:    Brown (Rating: 712)\n• HackerRank: 5★ C++, 5★ SQL, 4★ C`
+          text: [
+            'Competitive Programming Ledger:',
+            '  LeetCode    Knight (1870 peak · 1100+ solved)',
+            '  CodeChef    3-Star (1654 peak)',
+            '  Codeforces  Pupil  (1293 peak)',
+            '  AtCoder     Brown  (712 peak)',
+            '  HackerRank  5-Star C++ & SQL · 4-Star C'
+          ].join('\n'),
+          links: [
+            { label: 'View Contest Cards', href: '#coding' },
+            { label: 'LeetCode Profile', href: personalInfo.socials.leetcode, external: true }
+          ]
         });
         break;
 
-      case 'dice':
-        const roll = Math.floor(Math.random() * 6) + 1;
-        const diceFaces = ['⚀ 1', '⚁ 2', '⚂ 3', '⚃ 4', '⚄ 5', '⚅ 6'];
-        newHistory.push({
+      case 'theme': {
+        const nextMode = isDark ? 'light' : 'dark';
+        toggleTheme?.();
+        nextEntries.push({
           type: 'output',
-          text: `🎲 You rolled a ${diceFaces[roll - 1]}! (Check out my Tenzies game below if you like dice!)`
+          text: `Switched color theme to ${nextMode} mode.`
         });
         break;
+      }
+
+      case 'dice': {
+        const rolled = onRollDice ? onRollDice() : Math.floor(Math.random() * 6) + 1;
+        nextEntries.push({
+          type: 'output',
+          text: `Rolled D6 -> [ ${rolled} ] (synced with header die).`
+        });
+        break;
+      }
 
       case 'contact':
-        newHistory.push({
+        nextEntries.push({
           type: 'output',
-          text: `Email:    ${personalInfo.email}\nGitHub:   ${personalInfo.socials.github}\nLinkedIn: ${personalInfo.socials.linkedin}`
+          text: `Email:    ${personalInfo.email}\nGitHub:   ${personalInfo.socials.github}\nLinkedIn: ${personalInfo.socials.linkedin}`,
+          links: [
+            { label: 'Open Contact Form', href: '#contact' },
+            { label: 'Send Email', href: `mailto:${personalInfo.email}`, external: true }
+          ]
         });
-        break;
-
-      case 'clear':
-        setHistory([]);
-        setInputVal('');
-        return;
-
-      case '':
         break;
 
       default:
-        newHistory.push({
-          type: 'output',
-          text: `Command not found: '${trimmed}'. Type 'help' to see valid commands.`
+        nextEntries.push({
+          type: 'error',
+          text: `Unknown command '${trimmed}'. Type 'help' to list available commands.`
         });
     }
 
-    setHistory(newHistory);
+    setHistory((prev) => [...prev, ...nextEntries]);
+    setCmdHistory((prev) => [rawCmd.trim(), ...prev.slice(0, 19)]);
+    setHistoryCursor(-1);
     setInputVal('');
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const val = inputVal.trim().toLowerCase();
+      if (!val) return;
+      const match = COMMANDS.find((c) => c.startsWith(val));
+      if (match) setInputVal(match);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (cmdHistory.length === 0) return;
+      const nextIdx = Math.min(historyCursor + 1, cmdHistory.length - 1);
+      setHistoryCursor(nextIdx);
+      setInputVal(cmdHistory[nextIdx]);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyCursor <= 0) {
+        setHistoryCursor(-1);
+        setInputVal('');
+      } else {
+        const nextIdx = historyCursor - 1;
+        setHistoryCursor(nextIdx);
+        setInputVal(cmdHistory[nextIdx]);
+      }
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (inputVal) executeCommand(inputVal);
+    executeCommand(inputVal);
   };
 
   useEffect(() => {
-    // Scroll only the inside of the terminal body container, never the window
     if (terminalBodyRef.current) {
       terminalBodyRef.current.scrollTop = terminalBodyRef.current.scrollHeight;
     }
   }, [history]);
 
+  const handleInlineNav = (e, link) => {
+    if (!link.external && link.href.startsWith('#')) {
+      e.preventDefault();
+      document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="terminal-widget">
+    <div className="terminal-widget" role="region" aria-label="Interactive developer shell">
       <div className="terminal-header">
-        <div className="terminal-dots">
+        <div className="terminal-dots" aria-hidden="true">
           <span className="dot dot-red"></span>
           <span className="dot dot-yellow"></span>
           <span className="dot dot-green"></span>
         </div>
         <div className="terminal-title">
-          <TerminalIcon size={13} />
-          <span>tanay@portfolio: ~ (bash)</span>
+          <TerminalIcon size={13} aria-hidden="true" />
+          <span>tanay@portfolio: ~</span>
         </div>
+        <span className="terminal-kbd-hint" aria-hidden="true">Tab · ↑↓</span>
       </div>
 
       <div className="terminal-body" ref={terminalBodyRef}>
         {history.map((item, idx) => (
           <div key={idx} className={`terminal-line terminal-${item.type}`}>
             <pre>{item.text}</pre>
+            {item.links && (
+              <div className="terminal-links-row">
+                {item.links.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                    onClick={(e) => handleInlineNav(e, link)}
+                    className="terminal-inline-link"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         ))}
       </div>
 
       <form onSubmit={handleSubmit} className="terminal-input-bar">
-        <span className="terminal-prompt">$</span>
+        <span className="terminal-prompt" aria-hidden="true">$</span>
+        <label htmlFor="portfolio-shell-input" className="sr-only">
+          Enter terminal command
+        </label>
         <input
+          id="portfolio-shell-input"
           type="text"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
-          placeholder="type a command (e.g. 'cp', 'skills', 'dice')..."
+          onKeyDown={handleKeyDown}
+          placeholder="type 'help', 'cp', 'theme', or 'dice'…"
           className="terminal-input"
+          autoComplete="off"
+          spellCheck={false}
         />
-        <button type="submit" className="terminal-submit-btn" aria-label="Run command">
-          <CornerDownLeft size={14} />
+        <button type="submit" className="terminal-submit-btn" aria-label="Run shell command">
+          <CornerDownLeft size={14} aria-hidden="true" />
         </button>
       </form>
 
-      <div className="terminal-quick-chips">
-        <span className="chips-label">Quick try:</span>
-        {commandList.map((cmd) => (
+      <div className="terminal-quick-chips" role="group" aria-label="Quick shell commands">
+        <span className="chips-label">Run:</span>
+        {['help', 'projects', 'cp', 'skills', 'theme', 'dice', 'clear'].map((cmd) => (
           <button
             key={cmd}
             type="button"
