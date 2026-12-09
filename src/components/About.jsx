@@ -5,17 +5,11 @@ import { personalInfo } from '../data/portfolioData';
 export default function About() {
   const [selectedFocusIdx, setSelectedFocusIdx] = useState(0);
 
-  const handleCardPointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  };
-
   return (
     <section className="section about-section" id="about">
       <div className="container">
         <div className="section-header-left">
-          <h2 className="section-title">About & Engineering Focus</h2>
+          <h2 className="section-title">How I work</h2>
           <p className="section-subtitle">
             Combining algorithmic problem-solving discipline with practical, production-focused web architecture.
           </p>
@@ -45,16 +39,14 @@ export default function About() {
               <div className="now-panel-header">
                 <Clock size={15} className="now-icon" aria-hidden="true" />
                 <span className="now-title">Current Focus</span>
-                <span className="now-hint">Click any item to inspect</span>
               </div>
 
-              <div className="now-tabs" role="tablist" aria-label="Current developer focus">
+              <div className="now-tabs" role="group" aria-label="Current developer focus">
                 {personalInfo.now.map((item, idx) => (
                   <button
                     key={item.label}
                     type="button"
-                    role="tab"
-                    aria-selected={selectedFocusIdx === idx}
+                    aria-pressed={selectedFocusIdx === idx}
                     onClick={() => setSelectedFocusIdx(idx)}
                     className={`now-tab-btn ${selectedFocusIdx === idx ? 'is-active' : ''}`}
                   >
@@ -63,7 +55,7 @@ export default function About() {
                 ))}
               </div>
 
-              <div className="now-detail-box" role="tabpanel">
+              <div className="now-detail-box" aria-live="polite">
                 <span className="now-detail-prefix" aria-hidden="true">&gt;</span>
                 <p className="now-detail-text">{personalInfo.now[selectedFocusIdx]?.text}</p>
               </div>
@@ -76,8 +68,7 @@ export default function About() {
               href={personalInfo.socials.leetcode}
               target="_blank"
               rel="noopener noreferrer"
-              className="bento-tile bento-tile-wide spotlight-card"
-              onMouseMove={handleCardPointerMove}
+              className="bento-tile bento-tile-wide"
             >
               <div className="bento-tile-top">
                 <span className="bento-icon-wrap bento-amber">
@@ -95,8 +86,7 @@ export default function About() {
             </a>
 
             <div
-              className="bento-tile spotlight-card"
-              onMouseMove={handleCardPointerMove}
+              className="bento-tile"
             >
               <div className="bento-tile-top">
                 <span className="bento-icon-wrap bento-emerald">
@@ -114,8 +104,7 @@ export default function About() {
               href="https://github.com/TanayUmre/CP31_SHEET_IN_CPP"
               target="_blank"
               rel="noopener noreferrer"
-              className="bento-tile spotlight-card"
-              onMouseMove={handleCardPointerMove}
+              className="bento-tile"
             >
               <div className="bento-tile-top">
                 <span className="bento-icon-wrap bento-sky">

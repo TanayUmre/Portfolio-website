@@ -18,7 +18,7 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
   const [history, setHistory] = useState([
     {
       type: 'output',
-      text: "Tanay's shell ready. Type 'help', press Tab to autocomplete, or click a command below."
+      text: "Try ‘help’ for a command list. Tab completes partial commands."
     }
   ]);
   const [inputVal, setInputVal] = useState('');
@@ -166,12 +166,14 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Tab') {
-      e.preventDefault();
+    if (e.key === 'Tab' && !e.shiftKey) {
       const val = inputVal.trim().toLowerCase();
       if (!val) return;
       const match = COMMANDS.find((c) => c.startsWith(val));
-      if (match) setInputVal(match);
+      if (match && match !== val) {
+        e.preventDefault();
+        setInputVal(match);
+      }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (cmdHistory.length === 0) return;
@@ -197,17 +199,13 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
   };
 
   useEffect(() => {
-    if (terminalBodyRef.current) {
-      terminalBodyRef.current.scrollTop = terminalBodyRef.current.scrollHeight;
-    }
+    const transcript = terminalBodyRef.current;
+    const latestCommand = transcript.children[history.length - 2];
+    // Reveal the start of a long reply. Short replies naturally stop at the bottom.
+    transcript.scrollTop = latestCommand
+      ? latestCommand.offsetTop - transcript.firstElementChild.offsetTop
+      : 0;
   }, [history]);
-
-  const handleInlineNav = (e, link) => {
-    if (!link.external && link.href.startsWith('#')) {
-      e.preventDefault();
-      document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   return (
     <div className="terminal-widget" role="region" aria-label="Interactive developer shell">
@@ -224,7 +222,7 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
         <span className="terminal-kbd-hint" aria-hidden="true">Tab · ↑↓</span>
       </div>
 
-      <div className="terminal-body" ref={terminalBodyRef}>
+      <div className="terminal-body" role="log" aria-label="Terminal output" tabIndex={0} ref={terminalBodyRef}>
         {history.map((item, idx) => (
           <div key={idx} className={`terminal-line terminal-${item.type}`}>
             <pre>{item.text}</pre>
@@ -236,7 +234,6 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
                     href={link.href}
                     target={link.external ? '_blank' : undefined}
                     rel={link.external ? 'noopener noreferrer' : undefined}
-                    onClick={(e) => handleInlineNav(e, link)}
                     className="terminal-inline-link"
                   >
                     {link.label}
@@ -255,22 +252,22 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
         </label>
         <input
           id="portfolio-shell-input"
+          name="terminal-command"
           type="text"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="type 'help', 'cp', 'theme', or 'dice'…"
+          placeholder="Type a command…"
           className="terminal-input"
           autoComplete="off"
           spellCheck={false}
         />
         <button type="submit" className="terminal-submit-btn" aria-label="Run shell command">
-          <CornerDownLeft size={14} aria-hidden="true" />
+          Run <CornerDownLeft size={15} aria-hidden="true" />
         </button>
       </form>
 
       <div className="terminal-quick-chips" role="group" aria-label="Quick shell commands">
-        <span className="chips-label">Run:</span>
         {['help', 'projects', 'cp', 'skills', 'theme', 'dice', 'clear'].map((cmd) => (
           <button
             key={cmd}

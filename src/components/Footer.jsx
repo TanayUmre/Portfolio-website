@@ -6,10 +6,6 @@ import { personalInfo } from '../data/portfolioData';
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <footer className="footer">
       <div className="container footer-content">
@@ -58,15 +54,14 @@ export default function Footer() {
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToTop}
+          <a
+            href="#hero"
             className="back-to-top-btn"
             aria-label="Scroll back to top"
             title="Back to Top"
           >
             <ArrowUp size={16} aria-hidden="true" />
-          </button>
+          </a>
         </div>
       </div>
     </footer>

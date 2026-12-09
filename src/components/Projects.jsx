@@ -35,12 +35,6 @@ export default function Projects() {
     setCardTabs((prev) => ({ ...prev, [projectId]: tabName }));
   };
 
-  const handleCardPointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  };
-
   const filteredProjects =
     activeFilter === 'all'
       ? projects
@@ -53,9 +47,9 @@ export default function Projects() {
       <div className="container">
         <div className="section-header-row">
           <div className="section-header-left">
-            <h2 className="section-title">Featured Builds & Case Studies</h2>
+            <h2 className="section-title">Selected work</h2>
             <p className="section-subtitle">
-              Switch between Overview, Backstory, and System Pipeline inside any card to inspect how each project is built.
+              Explore the apps I’ve shipped, the problems they solve, and how they’re built.
             </p>
           </div>
           <div className="project-count-pill tabular-nums" aria-live="polite">
@@ -64,13 +58,12 @@ export default function Projects() {
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="filter-tabs" role="tablist" aria-label="Filter projects by category">
+        <div className="filter-tabs" role="group" aria-label="Filter projects by category">
           {FILTER_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={activeFilter === tab.id}
+              aria-pressed={activeFilter === tab.id}
               onClick={() => handleFilterChange(tab.id)}
               className={`filter-btn ${activeFilter === tab.id ? 'active' : ''}`}
             >
@@ -87,10 +80,9 @@ export default function Projects() {
             return (
               <ViewTransition key={project.id} enter="fade-in" exit="fade-out">
                 <article
-                  className={`project-card spotlight-card ${
+                  className={`project-card ${
                     project.featured ? 'featured-project-card' : ''
                   }`}
-                  onMouseMove={handleCardPointerMove}
                 >
                   <div className="project-card-header">
                     {(project.featured || project.badge) && (
@@ -122,11 +114,10 @@ export default function Projects() {
                   </div>
 
                   {/* Interactive Card Mode Switcher */}
-                  <div className="card-mode-tabs" role="tablist" aria-label={`${project.title} details`}>
+                  <div className="card-mode-tabs" role="group" aria-label={`${project.title} details`}>
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={activeTab === 'overview'}
+                      aria-pressed={activeTab === 'overview'}
                       onClick={() => setCardTab(project.id, 'overview')}
                       className={`card-mode-btn ${activeTab === 'overview' ? 'is-active' : ''}`}
                     >
@@ -135,8 +126,7 @@ export default function Projects() {
                     </button>
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={activeTab === 'story'}
+                      aria-pressed={activeTab === 'story'}
                       onClick={() => setCardTab(project.id, 'story')}
                       className={`card-mode-btn ${activeTab === 'story' ? 'is-active' : ''}`}
                     >
@@ -146,8 +136,7 @@ export default function Projects() {
                     {project.pipeline && (
                       <button
                         type="button"
-                        role="tab"
-                        aria-selected={activeTab === 'pipeline'}
+                        aria-pressed={activeTab === 'pipeline'}
                         onClick={() => setCardTab(project.id, 'pipeline')}
                         className={`card-mode-btn ${activeTab === 'pipeline' ? 'is-active' : ''}`}
                       >
@@ -158,7 +147,7 @@ export default function Projects() {
                   </div>
 
                   {/* Tab Panels */}
-                  <div className="card-mode-panel" role="tabpanel">
+                  <div className="card-mode-panel" aria-live="polite">
                     {activeTab === 'overview' && (
                       <div className="project-highlights">
                         <ul>

@@ -33,7 +33,7 @@ export default function Navbar({
           }
         });
       },
-      { rootMargin: '-35% 0px -55% 0px', threshold: 0.05 }
+      { rootMargin: '-25% 0px -65% 0px', threshold: 0 }
     );
 
     sectionIds.forEach((id) => {
@@ -45,24 +45,17 @@ export default function Navbar({
   }, []);
 
   const navLinks = [
+    { id: 'projects', name: 'Projects', href: '#projects' },
     { id: 'about', name: 'About', href: '#about' },
     { id: 'coding', name: 'Contests', href: '#coding' },
-    { id: 'projects', name: 'Projects', href: '#projects' },
     { id: 'skills', name: 'Stack', href: '#skills' },
     { id: 'contact', name: 'Contact', href: '#contact' },
   ];
 
   const handleNavClick = (e, href) => {
-    e.preventDefault();
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     setMobileMenuOpen(false);
-    if (href === '#') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    setActiveSection(href.slice(1));
   };
 
   const hasResumeUrl = personalInfo.resumeUrl && personalInfo.resumeUrl !== '#';
@@ -90,6 +83,7 @@ export default function Navbar({
                 <li key={link.name}>
                   <a
                     href={link.href}
+                    aria-current={activeSection === link.id ? 'location' : undefined}
                     className={`nav-link ${activeSection === link.id ? 'is-active' : ''}`}
                     onClick={(e) => handleNavClick(e, link.href)}
                   >
@@ -191,6 +185,7 @@ export default function Navbar({
               className="mobile-menu-btn"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? 'mobile-navigation' : undefined}
             >
               {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
@@ -199,12 +194,13 @@ export default function Navbar({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="mobile-drawer">
+          <nav className="mobile-drawer" id="mobile-navigation" aria-label="Mobile navigation">
             <ul className="mobile-nav-links">
               {navLinks.map((link) => (
                 <li key={link.name}>
                   <a
                     href={link.href}
+                    aria-current={activeSection === link.id ? 'location' : undefined}
                     className={`mobile-nav-link ${activeSection === link.id ? 'is-active' : ''}`}
                     onClick={(e) => handleNavClick(e, link.href)}
                   >
@@ -225,7 +221,7 @@ export default function Navbar({
                 </a>
               </li>
             </ul>
-          </div>
+          </nav>
         )}
       </header>
     </>

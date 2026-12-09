@@ -22,17 +22,11 @@ const PLATFORM_ICONS = {
 export default function CodingStats() {
   const [selectedTopic, setSelectedTopic] = useState(cpTopics[0]);
 
-  const handleCardPointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  };
-
   return (
     <section className="section coding-section" id="coding">
       <div className="container">
         <div className="section-header-left">
-          <h2 className="section-title">Competitive Programming & Contests</h2>
+          <h2 className="section-title">Competitive programming</h2>
           <p className="section-subtitle">
             Verified algorithmic profiles honed across hundreds of timed rounds, optimizing runtime and memory bounds.
           </p>
@@ -47,8 +41,7 @@ export default function CodingStats() {
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="stat-card spotlight-card"
-                onMouseMove={handleCardPointerMove}
+                className="stat-card"
               >
                 <div className="stat-card-top">
                   <div className="platform-title-group">
@@ -57,16 +50,10 @@ export default function CodingStats() {
                     </span>
                     <span className="platform-name">{item.platform}</span>
                   </div>
-                  <span
-                    className="platform-badge tabular-nums"
-                    style={{ borderColor: item.color, color: item.color }}
-                  >
-                    {item.badge}
-                  </span>
                 </div>
 
                 <div className="stat-card-body">
-                  <div className="stat-rating tabular-nums" style={{ color: item.color }}>
+                  <div className="stat-rating tabular-nums">
                     {item.rating}
                   </div>
                   <div className="stat-rank-row">
@@ -113,13 +100,12 @@ export default function CodingStats() {
           </div>
 
           <div className="cp-topics-bar">
-            <div className="cp-topic-pills" role="tablist" aria-label="Algorithmic problem categories">
+            <div className="cp-topic-pills" role="group" aria-label="Algorithmic problem categories">
               {cpTopics.map((topic) => (
                 <button
                   key={topic.name}
                   type="button"
-                  role="tab"
-                  aria-selected={selectedTopic.name === topic.name}
+                  aria-pressed={selectedTopic.name === topic.name}
                   onClick={() => setSelectedTopic(topic)}
                   className={`cp-topic-btn ${selectedTopic.name === topic.name ? 'is-active' : ''}`}
                 >
@@ -127,7 +113,7 @@ export default function CodingStats() {
                 </button>
               ))}
             </div>
-            <div className="cp-topic-detail" role="tabpanel">
+            <div className="cp-topic-detail" aria-live="polite">
               <span className="cp-detail-label">Techniques:</span>
               <span className="cp-detail-value">{selectedTopic.count}</span>
             </div>

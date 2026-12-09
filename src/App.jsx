@@ -15,12 +15,13 @@ export default function App() {
     if (saved !== null) {
       return saved === 'dark';
     }
-    return true;
+    return false;
   });
 
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [diceValue, setDiceValue] = useState(5);
   const [isRolling, setIsRolling] = useState(false);
+  const closePalette = useCallback(() => setIsPaletteOpen(false), []);
 
   useEffect(() => {
     const theme = isDark ? 'dark' : 'light';
@@ -30,7 +31,7 @@ export default function App() {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#0A0D12' : '#F6F7F9');
+      metaTheme.setAttribute('content', isDark ? '#151727' : '#f7f7fb');
     }
   }, [isDark]);
 
@@ -78,16 +79,16 @@ export default function App() {
         onRollDice={rollDice}
       />
 
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <Hero
           isDark={isDark}
           toggleTheme={toggleTheme}
           onRollDice={rollDice}
           onOpenPalette={() => setIsPaletteOpen(true)}
         />
+        <Projects />
         <About />
         <CodingStats />
-        <Projects />
         <Skills />
         <Contact />
       </main>
@@ -96,7 +97,7 @@ export default function App() {
 
       {isPaletteOpen && (
         <CommandPalette
-          onClose={() => setIsPaletteOpen(false)}
+          onClose={closePalette}
           isDark={isDark}
           toggleTheme={toggleTheme}
           onRollDice={rollDice}

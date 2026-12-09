@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
   Search,
   X,
@@ -22,6 +22,8 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const dialogRef = useRef(null);
   const inputRef = useRef(null);
 
   const actions = useMemo(() => {
@@ -33,7 +35,7 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
         hint: '#about',
         icon: User,
         run: () => {
-          document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' });
+          document.querySelector('#about')?.scrollIntoView();
           onClose();
         }
       },
@@ -44,7 +46,7 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
         hint: '#coding',
         icon: Trophy,
         run: () => {
-          document.querySelector('#coding')?.scrollIntoView({ behavior: 'smooth' });
+          document.querySelector('#coding')?.scrollIntoView();
           onClose();
         }
       },
@@ -55,7 +57,7 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
         hint: '#projects',
         icon: Layers,
         run: () => {
-          document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' });
+          document.querySelector('#projects')?.scrollIntoView();
           onClose();
         }
       },
@@ -66,7 +68,7 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
         hint: '#skills',
         icon: Cpu,
         run: () => {
-          document.querySelector('#skills')?.scrollIntoView({ behavior: 'smooth' });
+          document.querySelector('#skills')?.scrollIntoView();
           onClose();
         }
       },
@@ -77,7 +79,7 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
         hint: '#contact',
         icon: Mail,
         run: () => {
-          document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+          document.querySelector('#contact')?.scrollIntoView();
           onClose();
         }
       },
@@ -98,13 +100,14 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
         label: copiedEmail ? 'Copied tanayumre@gmail.com' : 'Copy Email Address',
         hint: personalInfo.email,
         icon: copiedEmail ? Check : Copy,
-        run: () => {
-          navigator.clipboard?.writeText(personalInfo.email);
-          setCopiedEmail(true);
-          setTimeout(() => {
-            setCopiedEmail(false);
-            onClose();
-          }, 650);
+        run: async () => {
+          setCopyError(false);
+          try {
+            await navigator.clipboard.writeText(personalInfo.email);
+            setCopiedEmail(true);
+          } catch {
+            setCopyError(true);
+          }
         }
       },
       {
@@ -126,10 +129,10 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
         icon: Terminal,
         run: () => {
           onClose();
-          document.querySelector('#hero')?.scrollIntoView({ behavior: 'smooth' });
+          document.querySelector('#hero')?.scrollIntoView();
           setTimeout(() => {
-            document.querySelector('#portfolio-shell-input')?.focus();
-          }, 250);
+            document.querySelector('#portfolio-shell-input')?.focus({ preventScroll: true });
+          }, 0);
         }
       }
     ];
@@ -190,39 +193,43 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
 
   const activeIndex = selectedIndex < filtered.length ? selectedIndex : 0;
 
-  useEffect(() => {
-    const timer = setTimeout(() => inputRef.current?.focus(), 20);
-    return () => clearTimeout(timer);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    inputRef.current.focus();
+    return () => dialog.close();
   }, []);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSelectedIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setSelectedIndex((prev) =>
-          filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0
-        );
-      } else if (e.key === 'Enter' && filtered[activeIndex]) {
-        e.preventDefault();
-        filtered[activeIndex].run();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [filtered, activeIndex, onClose]);
+    if (!copiedEmail) return;
+    const timer = setTimeout(onClose, 650);
+    return () => clearTimeout(timer);
+  }, [copiedEmail, onClose]);
+
+  const handleInputKeyDown = (event) => {
+    if (event.nativeEvent.isComposing || !filtered.length) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      const nextIndex = (activeIndex + step + filtered.length) % filtered.length;
+      setSelectedIndex(nextIndex);
+      document.getElementById(`palette-${filtered[nextIndex].id}`)?.scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      filtered[activeIndex].run();
+    }
+  };
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="cmd-backdrop"
-      role="dialog"
-      aria-modal="true"
       aria-label="Command palette"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -237,15 +244,22 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
             id="cmd-palette-input"
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-controls="command-options"
+            aria-activedescendant={filtered[activeIndex] ? `palette-${filtered[activeIndex].id}` : undefined}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Jump to project, section, or action…"
+            name="command"
+            placeholder="Search commands…"
             className="cmd-input"
             autoComplete="off"
             spellCheck={false}
+            onKeyDown={handleInputKeyDown}
           />
           <button
             type="button"
@@ -259,32 +273,33 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
 
         <div className="cmd-results">
           {filtered.length === 0 ? (
-            <div className="cmd-empty">
+            <div className="cmd-empty" role="status">
               No matching commands for “{query}”. Try “projects”, “theme”, or “leetcode”.
             </div>
-          ) : (
-            <ul className="cmd-list" role="listbox" aria-label="Command options">
-              {filtered.map((item, idx) => {
-                const Icon = item.icon;
-                const isSelected = idx === activeIndex;
-                return (
-                  <li key={item.id} role="option" aria-selected={isSelected}>
-                    <button
-                      type="button"
-                      className={`cmd-item ${isSelected ? 'selected' : ''}`}
-                      onMouseEnter={() => setSelectedIndex(idx)}
-                      onClick={item.run}
-                    >
-                      <Icon size={15} className="cmd-item-icon" aria-hidden="true" />
-                      <span className="cmd-item-label">{item.label}</span>
-                      <span className="cmd-item-meta">{item.hint}</span>
-                      {isSelected && <ArrowRight size={14} className="cmd-item-arrow" aria-hidden="true" />}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          ) : null}
+          <ul id="command-options" className="cmd-list" role="listbox" aria-label="Command options">
+            {filtered.map((item, idx) => {
+              const Icon = item.icon;
+              const isSelected = idx === activeIndex;
+              return (
+                <li key={item.id} id={`palette-${item.id}`} role="option" aria-selected={isSelected}>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className={`cmd-item ${isSelected ? 'selected' : ''}`}
+                    onMouseEnter={() => setSelectedIndex(idx)}
+                    onClick={item.run}
+                  >
+                    <Icon size={15} className="cmd-item-icon" aria-hidden="true" />
+                    <span className="cmd-item-label">{item.label}</span>
+                    <span className="cmd-item-meta">{item.hint}</span>
+                    {isSelected && <ArrowRight size={14} className="cmd-item-arrow" aria-hidden="true" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {copyError && <p className="cmd-empty" role="status">Copy failed. You can copy {personalInfo.email} manually.</p>}
         </div>
 
         <div className="cmd-footer">
@@ -299,6 +314,6 @@ export default function CommandPalette({ onClose, isDark, toggleTheme, onRollDic
           </span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

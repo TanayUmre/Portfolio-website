@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Mail, Copy, Check, Send, ExternalLink } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { personalInfo } from '../data/portfolioData';
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('idle');
+  const copyTimer = useRef(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,10 +14,17 @@ export default function Contact() {
   });
   const [submitted, setSubmitted] = useState(false);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard?.writeText(personalInfo.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  const handleCopyEmail = async () => {
+    clearTimeout(copyTimer.current);
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopyStatus('copied');
+      copyTimer.current = setTimeout(() => setCopyStatus('idle'), 2500);
+    } catch {
+      setCopyStatus('error');
+    }
   };
 
   const handleChange = (e) => {
@@ -38,7 +46,7 @@ export default function Contact() {
     <section className="section contact-section" id="contact">
       <div className="container">
         <div className="section-header-left">
-          <h2 className="section-title">Let's Connect</h2>
+          <h2 className="section-title">Let’s talk</h2>
           <p className="section-subtitle">
             Open to engineering internships, full-time software roles, and collaborative technical builds.
           </p>
@@ -62,13 +70,14 @@ export default function Contact() {
                 onClick={handleCopyEmail}
                 className="copy-btn"
                 title="Copy email address"
-                aria-label={copied ? 'Copied email address' : 'Copy email address'}
+                aria-label={copyStatus === 'copied' ? 'Copied email address' : 'Copy email address'}
               >
-                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                {copyStatus === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                 <span className="copy-label" aria-live="polite">
-                  {copied ? 'Copied' : 'Copy'}
+                  {copyStatus === 'copied' ? 'Copied' : 'Copy'}
                 </span>
               </button>
+              {copyStatus === 'error' && <p className="copy-error-note" role="status">Copy failed. Select the address to copy it manually.</p>}
             </div>
 
             <div className="social-links-card">
@@ -151,7 +160,7 @@ export default function Contact() {
           {/* Right Column: Contact Form */}
           <div className="contact-form-col">
             <form onSubmit={handleSubmit} className="contact-form">
-              <h3 className="form-title">Send a Message</h3>
+              <h3 className="form-title">Write a message</h3>
 
               <div className="form-group-row">
                 <div className="form-group">
@@ -208,7 +217,7 @@ export default function Contact() {
                   name="message"
                   required
                   rows={4}
-                  placeholder="Hi Tanay, I saw your work on JobCurrent and URLShortner…"
+                  placeholder="What would you like to discuss?"
                   value={formData.message}
                   onChange={handleChange}
                   className="form-textarea"
@@ -216,14 +225,14 @@ export default function Contact() {
               </div>
 
               <button type="submit" className="btn btn-primary submit-btn">
-                <span>Compose Email</span>
+                <span>Open email draft</span>
                 <Send size={15} aria-hidden="true" />
               </button>
 
               {submitted && (
                 <div className="form-success-note" role="status" aria-live="polite">
                   <Check size={16} aria-hidden="true" />
-                  <span>Opening your email client with the drafted message…</span>
+                  <span>Check your email app for the draft.</span>
                 </div>
               )}
             </form>

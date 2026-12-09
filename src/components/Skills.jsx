@@ -29,9 +29,9 @@ export default function Skills() {
       <div className="container">
         <div className="section-header-row">
           <div className="section-header-left">
-            <h2 className="section-title">Tech Stack & Production Tools</h2>
+            <h2 className="section-title">Tools I build with</h2>
             <p className="section-subtitle">
-              Click any technology to see where I have applied it across shipped projects and contests.
+              Select a technology to see where I’ve used it.
             </p>
           </div>
         </div>
@@ -71,16 +71,18 @@ export default function Skills() {
                 {cat.skills.map((skill) => {
                   const isActive = selectedSkill.name === skill.name;
                   return (
-                    <button
-                      key={skill.name}
-                      type="button"
-                      onClick={() => setSelectedSkill({ ...skill, category: cat.category })}
-                      className={`skill-item-btn ${isActive ? 'is-selected' : ''}`}
-                      aria-pressed={isActive}
-                    >
-                      <span className="skill-name">{skill.name}</span>
-                      <span className="skill-level">{skill.level}</span>
-                    </button>
+                    <div key={skill.name}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSkill({ ...skill, category: cat.category })}
+                        className={`skill-item-btn ${isActive ? 'is-selected' : ''}`}
+                        aria-pressed={isActive}
+                      >
+                        <span className="skill-name">{skill.name}</span>
+                        <span className="skill-level">{skill.level}</span>
+                      </button>
+                      {isActive && <p className="skill-inline-projects" aria-live="polite">Applied in {skill.usedIn.join(', ')}</p>}
+                    </div>
                   );
                 })}
               </div>
