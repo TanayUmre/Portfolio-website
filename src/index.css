@@ -176,12 +176,16 @@ body {
     opacity: .56;
     background: linear-gradient(136deg, var(--ambient-violet), var(--ambient-blue) 34%, transparent 57%, var(--ambient-teal) 85%);
     clip-path: shape(
-      from 0 7%,
-      curve to 49% 40% with 22% 11% / 31% 21%,
-      curve to 100% 79% with 64% 59% / 79% 78%,
-      line to 100% 108%,
-      curve to 49% 61% with 78% 98% / 67% 80%,
-      curve to 0 27% with 32% 41% / 19% 29%,
+      from 0 8%,
+      curve to 27% 19% with 10% 8% / 19% 12%,
+      curve to 51% 43% with 37% 28% / 43% 36%,
+      curve to 77% 63% with 58% 49% / 68% 60%,
+      curve to 100% 76% with 85% 66% / 95% 70%,
+      line to 100% 99%,
+      curve to 77% 88% with 92% 97% / 85% 93%,
+      curve to 51% 56% with 67% 81% / 61% 64%,
+      curve to 27% 44% with 43% 50% / 36% 48%,
+      curve to 0 27% with 17% 39% / 8% 31%,
       close
     );
   }
