@@ -289,7 +289,7 @@ export const projects = [
       "Accessible design with keyboard navigation, post-win focus shift, and ARIA live announcements",
       "Deployed live on Vercel with code quality checked by Oxlint"
     ],
-    liveUrl: "https://tenzies-tu-7422.vercel.app/",
+    liveUrl: "https://tenzies-game-tu.vercel.app/",
     githubUrl: "https://github.com/TanayUmre/Tenzies-Game"
   },
   {
