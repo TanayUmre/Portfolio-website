@@ -134,6 +134,7 @@ body {
 
 .ambient-light,
 .ambient-light::before,
+.ambient-crosswave,
 .ambient-waves,
 .ambient-waves::before,
 .ambient-waves::after {
@@ -151,16 +152,40 @@ body {
     radial-gradient(ellipse at 15% 92%, var(--ambient-teal), transparent 47%);
 }
 
-.ambient-waves { inset: -12% -8%; }
+.ambient-crosswave,
+.ambient-waves {
+  --wave-orbit-aspect: .8;
+  inset: -12% -8%;
+}
 
 @media (max-width: 700px) {
   .ambient-waves {
+    --wave-orbit-aspect: 1.7;
     inset: 4% -32% -21% -12%;
     opacity: .78;
+  }
+
+  .ambient-crosswave {
+    --wave-orbit-aspect: 1.7;
+    inset: -14% -30% -14% -12%;
   }
 }
 
 @supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+  .ambient-crosswave {
+    opacity: .56;
+    background: linear-gradient(136deg, var(--ambient-violet), var(--ambient-blue) 34%, transparent 57%, var(--ambient-teal) 85%);
+    clip-path: shape(
+      from 0 7%,
+      curve to 49% 40% with 22% 11% / 31% 21%,
+      curve to 100% 79% with 64% 59% / 79% 78%,
+      line to 100% 108%,
+      curve to 49% 61% with 78% 98% / 67% 80%,
+      curve to 0 27% with 32% 41% / 19% 29%,
+      close
+    );
+  }
+
   .ambient-waves::before,
   .ambient-waves::after {
     content: '';
@@ -199,11 +224,13 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .ambient-light::before { animation: ambient-light-flow 14s ease-in-out -3s infinite alternate; }
 
+  .ambient-crosswave,
   .ambient-waves::before,
   .ambient-waves::after {
-    offset-path: ellipse(2% 2.25% at 50% 49.25%);
-    offset-rotate: 0deg;
+    will-change: transform;
   }
+
+  .ambient-crosswave { animation: ambient-wave-travel 20s linear -7s infinite reverse; }
 
   .ambient-waves::before {
     animation:
@@ -219,13 +246,20 @@ body {
 }
 
 @keyframes ambient-wave-travel {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
+  /* Counter-rotation and inverse scaling keep the wave upright along the orbit. */
+  from {
+    transform: translateY(-.75%) scaleY(var(--wave-orbit-aspect))
+      rotate(0turn) translateX(2%) rotate(0turn) scaleY(calc(1 / var(--wave-orbit-aspect)));
+  }
+  to {
+    transform: translateY(-.75%) scaleY(var(--wave-orbit-aspect))
+      rotate(1turn) translateX(2%) rotate(-1turn) scaleY(calc(1 / var(--wave-orbit-aspect)));
+  }
 }
 
 @keyframes ambient-wave-sway {
-  from { transform: rotate(-1.6deg) scaleY(.95); }
-  to { transform: rotate(2deg) scaleY(1.08); }
+  from { rotate: -1.6deg; scale: 1 .95; }
+  to { rotate: 2deg; scale: 1 1.08; }
 }
 
 @keyframes ambient-light-flow {
