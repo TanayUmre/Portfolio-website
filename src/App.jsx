@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -8,6 +9,7 @@ import Skills from './components/Skills';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CommandPalette from './components/CommandPalette';
+import AmbientBackground from './components/AmbientBackground';
 
 export default function App() {
   const [isDark, setIsDark] = useState(() => {
@@ -23,7 +25,7 @@ export default function App() {
   const [isRolling, setIsRolling] = useState(false);
   const closePalette = useCallback(() => setIsPaletteOpen(false), []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const theme = isDark ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.style.colorScheme = theme;
@@ -36,7 +38,21 @@ export default function App() {
   }, [isDark]);
 
   const toggleTheme = useCallback(() => {
-    setIsDark((prev) => !prev);
+    const flipTheme = () => setIsDark((prev) => !prev);
+
+    if (
+      !document.startViewTransition ||
+      !CSS.supports('selector(:active-view-transition-type(theme-change))') ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      flipTheme();
+      return;
+    }
+
+    document.startViewTransition({
+      update: () => flushSync(flipTheme),
+      types: ['theme-change'],
+    });
   }, []);
 
   const rollDice = useCallback(() => {
@@ -70,6 +86,7 @@ export default function App() {
 
   return (
     <div className="portfolio-app">
+      <AmbientBackground />
       <Navbar
         isDark={isDark}
         toggleTheme={toggleTheme}

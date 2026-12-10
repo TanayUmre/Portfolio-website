@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal as TerminalIcon, CornerDownLeft } from 'lucide-react';
-import { personalInfo } from '../data/portfolioData';
+import { personalInfo, projects } from '../data/portfolioData';
+
+const TENZIES_THRESHOLD = 3;
+const tenziesUrl = projects.find((project) => project.id === 'tenzies-game')?.liveUrl;
 
 const COMMANDS = [
   'help',
@@ -24,6 +27,7 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
   const [inputVal, setInputVal] = useState('');
   const [cmdHistory, setCmdHistory] = useState([]);
   const [historyCursor, setHistoryCursor] = useState(-1);
+  const [diceAttempts, setDiceAttempts] = useState(0);
   const terminalBodyRef = useRef(null);
 
   const executeCommand = (rawCmd) => {
@@ -32,6 +36,7 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
 
     if (trimmed === 'clear') {
       setHistory([]);
+      setDiceAttempts(0);
       setInputVal('');
       setCmdHistory((prev) => [rawCmd.trim(), ...prev.slice(0, 19)]);
       setHistoryCursor(-1);
@@ -51,7 +56,7 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
             '  cp        - Contest ratings (LeetCode, CodeChef, CF)',
             '  skills    - Languages, backend, frontend & AI tools',
             '  theme     - Toggle light / dark color scheme',
-            '  dice      - Roll a D6 die (synced with navbar)',
+            '  dice      - Roll a six-sided die',
             '  contact   - Email & verified profiles',
             '  clear     - Clear terminal buffer',
             '',
@@ -134,9 +139,10 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
 
       case 'dice': {
         const rolled = onRollDice ? onRollDice() : Math.floor(Math.random() * 6) + 1;
+        setDiceAttempts((attempts) => attempts + 1);
         nextEntries.push({
           type: 'output',
-          text: `Rolled D6 -> [ ${rolled} ] (synced with header die).`
+          text: `Rolled a ${rolled}.`
         });
         break;
       }
@@ -222,27 +228,38 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
         <span className="terminal-kbd-hint" aria-hidden="true">Tab · ↑↓</span>
       </div>
 
-      <div className="terminal-body" role="log" aria-label="Terminal output" tabIndex={0} ref={terminalBodyRef}>
-        {history.map((item, idx) => (
-          <div key={idx} className={`terminal-line terminal-${item.type}`}>
-            <pre>{item.text}</pre>
-            {item.links && (
-              <div className="terminal-links-row">
-                {item.links.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target={link.external ? '_blank' : undefined}
-                    rel={link.external ? 'noopener noreferrer' : undefined}
-                    className="terminal-inline-link"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+      <div className="terminal-output-area">
+        <div className="terminal-body" role="log" aria-label="Terminal output" tabIndex={0} ref={terminalBodyRef}>
+          {history.map((item, idx) => (
+            <div key={idx} className={`terminal-line terminal-${item.type}`}>
+              <pre>{item.text}</pre>
+              {item.links && (
+                <div className="terminal-links-row">
+                  {item.links.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                      className="terminal-inline-link"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div role="status">
+          {tenziesUrl && diceAttempts >= TENZIES_THRESHOLD && (
+            <p className="terminal-recommendation">
+              Enjoy playing with dice? Check out our{' '}
+              <a className="terminal-inline-link terminal-tenzies-link" href={tenziesUrl} target="_blank" rel="noopener noreferrer">Tenzies</a>
+              {' '}game!
+            </p>
+          )}
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="terminal-input-bar">
