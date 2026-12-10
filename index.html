@@ -5,6 +5,24 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f7fb" />
+    <script>
+      (() => {
+        let savedTheme;
+        try {
+          savedTheme = localStorage.getItem('tu_theme');
+        } catch {
+          // Storage may be unavailable in restricted browser contexts.
+        }
+
+        const manual = savedTheme === 'light' || savedTheme === 'dark';
+        const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const theme = manual ? savedTheme : systemTheme;
+        const root = document.documentElement;
+        root.dataset.theme = theme;
+        if (manual) root.dataset.themeSource = 'manual';
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151727' : '#f7f7fb';
+      })();
+    </script>
 
     <!-- Primary Meta Tags -->
     <title>Tanay Umre — Full-Stack Developer & Problem Solver</title>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -12,13 +12,8 @@ import CommandPalette from './components/CommandPalette';
 import AmbientBackground from './components/AmbientBackground';
 
 export default function App() {
-  const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem('tu_theme');
-    if (saved !== null) {
-      return saved === 'dark';
-    }
-    return false;
-  });
+  const [isDark, setIsDark] = useState(() => document.documentElement.dataset.theme === 'dark');
+  const manualTheme = useRef(document.documentElement.dataset.themeSource === 'manual');
 
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [diceValue, setDiceValue] = useState(5);
@@ -28,8 +23,14 @@ export default function App() {
   useLayoutEffect(() => {
     const theme = isDark ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme;
-    localStorage.setItem('tu_theme', theme);
+    if (manualTheme.current) {
+      document.documentElement.dataset.themeSource = 'manual';
+      try {
+        localStorage.setItem('tu_theme', theme);
+      } catch {
+        // Keep the choice for this visit when storage is unavailable.
+      }
+    }
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
@@ -37,23 +38,43 @@ export default function App() {
     }
   }, [isDark]);
 
-  const toggleTheme = useCallback(() => {
-    const flipTheme = () => setIsDark((prev) => !prev);
-
+  const changeTheme = useCallback((updateTheme) => {
     if (
       !document.startViewTransition ||
       !CSS.supports('selector(:active-view-transition-type(theme-change))') ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
-      flipTheme();
+      updateTheme();
       return;
     }
 
     document.startViewTransition({
-      update: () => flushSync(flipTheme),
+      update: () => flushSync(updateTheme),
       types: ['theme-change'],
     });
   }, []);
+
+  const toggleTheme = useCallback(() => {
+    manualTheme.current = true;
+    changeTheme(() => setIsDark((previous) => !previous));
+  }, [changeTheme]);
+
+  useEffect(() => {
+    const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!systemTheme) return;
+
+    function followSystemTheme() {
+      const theme = systemTheme.matches ? 'dark' : 'light';
+      if (manualTheme.current || document.documentElement.dataset.theme === theme) return;
+      changeTheme(() => {
+        if (!manualTheme.current) setIsDark(systemTheme.matches);
+      });
+    }
+
+    systemTheme.addEventListener('change', followSystemTheme);
+    followSystemTheme();
+    return () => systemTheme.removeEventListener('change', followSystemTheme);
+  }, [changeTheme]);
 
   const rollDice = useCallback(() => {
     if (isRolling) return diceValue;
