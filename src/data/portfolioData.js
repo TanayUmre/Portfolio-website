@@ -70,14 +70,14 @@ export const codingStats = [
     id: "atcoder",
     platform: "AtCoder",
     handle: "tu1235",
-    rank: "Brown",
-    rating: "712",
-    numericRating: 712,
+    rank: "Green",
+    rating: "859",
+    numericRating: 859,
     percentile: "ABC Rounds",
     detail: "Weekend AtCoder Beginner Contests emphasizing clean mathematical proofs and state DP.",
     link: "https://atcoder.jp/users/tu1235",
     color: "#D97706",
-    badge: "Brown · 712"
+    badge: "Green · 859"
   },
   {
     id: "hackerrank",
