@@ -116,7 +116,7 @@ export default function InteractiveTerminal({ isDark, toggleTheme, onRollDice })
             'Competitive Programming Ledger:',
             '  LeetCode    Knight (1870 peak · 1100+ solved)',
             '  CodeChef    3-Star (1654 peak)',
-            '  Codeforces  Pupil  (1293 peak)',
+            '  Codeforces  Pupil  (1315 peak)',
             '  AtCoder     Brown  (712 peak)',
             '  HackerRank  5-Star C++ & SQL · 4-Star C'
           ].join('\n'),

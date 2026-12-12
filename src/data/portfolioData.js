@@ -58,13 +58,13 @@ export const codingStats = [
     platform: "Codeforces",
     handle: "TANAY1235",
     rank: "Pupil",
-    rating: "1293",
-    numericRating: 1293,
+    rating: "1315",
+    numericRating: 1315,
     percentile: "Div. 2 & Div. 3",
     detail: "Active competitor focused on constructive algorithms, speed, and edge-case precision.",
     link: "https://codeforces.com/profile/TANAY1235",
     color: "#10B981",
-    badge: "Pupil · 1293"
+    badge: "Pupil · 1315"
   },
   {
     id: "atcoder",
