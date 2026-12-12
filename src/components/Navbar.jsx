@@ -47,7 +47,7 @@ export default function Navbar({
   const navLinks = [
     { id: 'projects', name: 'Projects', href: '#projects' },
     { id: 'about', name: 'About', href: '#about' },
-    { id: 'coding', name: 'Contests', href: '#coding' },
+    { id: 'coding', name: 'Competitive Programming', href: '#coding' },
     { id: 'skills', name: 'Stack', href: '#skills' },
     { id: 'contact', name: 'Contact', href: '#contact' },
   ];
