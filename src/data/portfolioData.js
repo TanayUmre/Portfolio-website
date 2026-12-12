@@ -50,11 +50,11 @@ export const codingStats = [
   {
     platform: "Codeforces",
     rank: "Pupil",
-    rating: "1293",
+    rating: "1317",
     detail: "Competing in Div. 2 & Div. 3 rounds. The best proving ground for speed and edge-case handling.",
     link: "https://codeforces.com/profile/TANAY1235",
     color: "#22c55e",
-    badge: "Pupil (1293)",
+    badge: "Pupil (1317)",
     icon: "🎯"
   },
   {
